@@ -1,0 +1,258 @@
+openapi: 3.0.3
+info:
+  title: Building Management System API
+  version: 1.0.0
+  description: REST API for managing buildings and apartments.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Check service health
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /buildings:
+    get:
+      summary: List buildings
+      parameters:
+        - name: include
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [apartments]
+          description: Include apartments for each building when set to apartments.
+      responses:
+        "200":
+          description: Buildings returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Building"
+    post:
+      summary: Create or update a building by unique name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuildingRequest"
+      responses:
+        "200":
+          description: Existing building updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Building"
+        "201":
+          description: Building created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Building"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /buildings/{id}:
+    get:
+      summary: Get a building by ID
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Building returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Building"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete a building by ID
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "204":
+          description: Building deleted
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /apartments:
+    get:
+      summary: List apartments
+      responses:
+        "200":
+          description: Apartments returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Apartment"
+    post:
+      summary: Create or update an apartment by building and number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApartmentRequest"
+      responses:
+        "200":
+          description: Existing apartment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Apartment"
+        "201":
+          description: Apartment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Apartment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /apartments/{id}:
+    get:
+      summary: Get an apartment by ID
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Apartment returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Apartment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      summary: Delete an apartment by ID
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "204":
+          description: Apartment deleted
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /apartments/building/{buildingId}:
+    get:
+      summary: List apartments for a building
+      parameters:
+        - name: buildingId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Apartments returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Apartment"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+components:
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    BuildingRequest:
+      type: object
+      required: [name, address]
+      properties:
+        name:
+          type: string
+          example: Maple Heights
+        address:
+          type: string
+          example: 120 Market Street
+    Building:
+      allOf:
+        - $ref: "#/components/schemas/BuildingRequest"
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              example: 1
+            apartments:
+              type: array
+              items:
+                $ref: "#/components/schemas/Apartment"
+    ApartmentRequest:
+      type: object
+      required: [building_id, number, floor, sq_meters]
+      properties:
+        building_id:
+          type: integer
+          minimum: 1
+          example: 1
+        number:
+          type: string
+          example: 4B
+        floor:
+          type: integer
+          minimum: 0
+          example: 4
+        sq_meters:
+          type: integer
+          minimum: 1
+          example: 72
+    Apartment:
+      allOf:
+        - $ref: "#/components/schemas/ApartmentRequest"
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+              example: 1

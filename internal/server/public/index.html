@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Building Management System</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Golang assignment</p>
+          <h1>Building Management</h1>
+        </div>
+        <button id="refresh" class="icon-button" type="button" title="Refresh data">Refresh</button>
+      </header>
+
+      <section id="message" class="message" hidden></section>
+
+      <section class="workspace">
+        <form id="building-form" class="panel">
+          <h2>Building</h2>
+          <label>
+            Name
+            <input name="name" placeholder="Maple Heights" required />
+          </label>
+          <label>
+            Address
+            <textarea name="address" placeholder="120 Market Street" required></textarea>
+          </label>
+          <button type="submit">Save building</button>
+        </form>
+
+        <form id="apartment-form" class="panel">
+          <h2>Apartment</h2>
+          <label>
+            Building
+            <select name="building_id" required></select>
+          </label>
+          <label>
+            Number
+            <input name="number" placeholder="4B" required />
+          </label>
+          <div class="field-row">
+            <label>
+              Floor
+              <input name="floor" type="number" min="0" value="1" required />
+            </label>
+            <label>
+              Sq meters
+              <input name="sq_meters" type="number" min="1" value="50" required />
+            </label>
+          </div>
+          <button type="submit">Save apartment</button>
+        </form>
+      </section>
+
+      <section class="list-header">
+        <h2>Buildings</h2>
+        <label class="filter">
+          Apartments
+          <select id="building-filter">
+            <option value="">All buildings</option>
+          </select>
+        </label>
+      </section>
+
+      <section id="building-list" class="cards"></section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

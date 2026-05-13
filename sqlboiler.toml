@@ -1,0 +1,20 @@
+[psql]
+dbname = "building_management"
+host = "localhost"
+port = 5432
+user = "postgres"
+pass = "postgres"
+sslmode = "disable"
+schema = "public"
+
+[aliases.tables.building]
+up_plural = "Buildings"
+up_singular = "Building"
+down_plural = "buildings"
+down_singular = "building"
+
+[aliases.tables.apartment]
+up_plural = "Apartments"
+up_singular = "Apartment"
+down_plural = "apartments"
+down_singular = "apartment"
